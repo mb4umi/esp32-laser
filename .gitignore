@@ -1,0 +1,31 @@
+# PlatformIO, ESP-IDF und Arduino
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+compile_commands.json
+*.elf
+*.map
+*.bin
+*.hex
+*.o
+
+# Lokale Zugangsdaten
+.env
+.env.*
+!.env.example
+secrets.h
+arduino_secrets.h
+credentials.h
+*.key
+
+# Entwicklungsumgebung
+.vscode/
+.idea/
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db
