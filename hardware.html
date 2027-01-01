@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einkaufsliste · ESP32-Laser</title>
+<link rel="stylesheet" href="projekt.css">
+<main>
+<nav><a href="index.html"><b>XY</b> Startseite</a><a aria-current="page" href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelungsdiagramm</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
+<header><div><small>ESP32-S3 &nbsp; / &nbsp; RGB-Projektor</small><h1>Einkaufsliste</h1><p>200 mW RGB &nbsp; · &nbsp; XY-Galvo &nbsp; · &nbsp; 20 V USB-PD</p></div>
+<svg viewBox="0 0 400 260" aria-hidden="true">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#90d5bb" opacity=".17"/></pattern>
+<g id="orbit" fill="none" stroke-width="1.45">
+<ellipse rx="159" ry="56" transform="rotate(-33)" stroke="#ff6568" opacity="1.0"/>
+<ellipse rx="159" ry="56" transform="rotate(-30)" stroke="#ff6568" opacity="0.9"/>
+<ellipse rx="159" ry="56" transform="rotate(-27)" stroke="#ff6568" opacity="0.8"/>
+<ellipse rx="159" ry="56" transform="rotate(-24)" stroke="#ff6568" opacity="0.7"/>
+<ellipse rx="159" ry="56" transform="rotate(-21)" stroke="#ff6568" opacity="0.6"/>
+<ellipse rx="159" ry="56" transform="rotate(-18)" stroke="#ff6568" opacity="0.5"/>
+<ellipse rx="159" ry="56" transform="rotate(-15)" stroke="#ff6568" opacity="0.3999999999999999"/>
+<ellipse rx="159" ry="56" transform="rotate(27)" stroke="#66ff98" opacity="1.0"/>
+<ellipse rx="159" ry="56" transform="rotate(30)" stroke="#66ff98" opacity="0.9"/>
+<ellipse rx="159" ry="56" transform="rotate(33)" stroke="#66ff98" opacity="0.8"/>
+<ellipse rx="159" ry="56" transform="rotate(36)" stroke="#66ff98" opacity="0.7"/>
+<ellipse rx="159" ry="56" transform="rotate(39)" stroke="#66ff98" opacity="0.6"/>
+<ellipse rx="159" ry="56" transform="rotate(42)" stroke="#66ff98" opacity="0.5"/>
+<ellipse rx="159" ry="56" transform="rotate(45)" stroke="#66ff98" opacity="0.3999999999999999"/>
+<ellipse rx="159" ry="56" transform="rotate(87)" stroke="#62baff" opacity="1.0"/>
+<ellipse rx="159" ry="56" transform="rotate(90)" stroke="#62baff" opacity="0.9"/>
+<ellipse rx="159" ry="56" transform="rotate(93)" stroke="#62baff" opacity="0.8"/>
+<ellipse rx="159" ry="56" transform="rotate(96)" stroke="#62baff" opacity="0.7"/>
+<ellipse rx="159" ry="56" transform="rotate(99)" stroke="#62baff" opacity="0.6"/>
+<ellipse rx="159" ry="56" transform="rotate(102)" stroke="#62baff" opacity="0.5"/>
+<ellipse rx="159" ry="56" transform="rotate(105)" stroke="#62baff" opacity="0.3999999999999999"/>
+</g></defs><rect width="400" height="260" fill="url(#grid)"/><use href="#orbit" transform="translate(200 130) scale(1 .76)"/></svg></header>
+<p>Bestellte und vorhandene Teile sind abgehakt. Die Angaben zum Bestellstand bleiben beim Ändern der Häkchen erhalten.</p><section><div><h2>Komponenten</h2><output id="count" aria-live="polite"></output><button id="toggle">Alle Daten zeigen</button></div>
+<div class="grid">
+<article><div><i><svg viewBox="0 0 32 32"><path d="M3 10H17V22H3ZM7 10V22M17 13H20V19H17M23 13L29 8M23 16H30M23 19L29 24"/></svg></i><div><label><input type="checkbox" id="laser" ><em>01 · 1 × geplant</em></label><h3>RGB-Lasermodul</h3></div></div>
+<p>200 mW optisch · 12 V DC / 0,8 A · 10 W elektrisch<br>TTL-Modulation bis 20 kHz · Kühlkörper nötig</p>
+<a href="https://de.aliexpress.com/item/1005005870497181.html">AliExpress ↗</a>
+<details><summary>Optik &amp; Betriebsdaten</summary>
+<dl><dt>Wellenlängen</dt><dd>Rot 638 nm · Grün 525 nm · Blau 450 nm</dd>
+<dt>Strahl</dt><dd>Multimode · 5,0 × 1,5 mm · Divergenz &lt; 2 mrad</dd>
+<dt>Stabilität / Leistungsschwankung</dt><dd>±5 % / +10 mW laut Anbieter</dd>
+<dt>Betrieb / Lebensdauer</dt><dd>11–35 °C · 10.000–12.000 h. Zusätzlich genannte −20 bis +50 °C sind nicht eindeutig zugeordnet.</dd>
+<dt>Variante prüfen</dt><dd>Lieferumfang laut Text ein Modul mit 200 oder 500 mW. Die Tabelle nennt 200–1.000 mW. Für dieses Projekt 200 mW und die zugehörigen Stromdaten bestätigen lassen.</dd></dl></details></article>
+<article><div><i><svg viewBox="0 0 32 32"><path d="M3 26L15 14L28 21M7 10L22 18M22 5L28 21M10 28H4V22"/><circle cx="15" cy="14" r="3"/></svg></i><div><label><input type="checkbox" id="galvo" ><em>02 · 1 Set geplant</em></label><h3>XY-Galvo-Scanner</h3></div></div>
+<p>20 oder 25 kpps · Treiber mit ±15 V DC<br>Analogeingang ±5 V · optisch ±15° voreingestellt</p>
+<a href="https://de.aliexpress.com/item/1005013836056964.html">AliExpress ↗</a>
+<details><summary>Scanner &amp; Treiberdaten</summary><dl>
+<dt>Set und Geschwindigkeit prüfen</dt><dd>Die Überschrift nennt 25 kpps, die Daten beziehen sich auf 20 kpps. Beide Achsen, Treiber, Kabel und ggf. Netzteil bestätigen lassen.</dd>
+<dt>Spiegel / optischer Winkel</dt><dd>11 × 7 × 0,7 mm · dielektrisch · &gt;99 % bei 45° Einfall · 400–700 nm · maximal ±30°</dd>
+<dt>Stromaufnahme</dt><dd>Ø 0,5 A · Spitze „1,5 A (1 A)“. Bezug auf Achse, Schiene oder Set offen.</dd>
+<dt>Bewegung</dt><dd>Linearität 99,9 % · kleine Schritte ≤0,50 ms · Wiederholgenauigkeit 8 µrad</dd>
+<dt>Drift nach 8 h</dt><dd>Proportional &lt;50 ppm/°C · Nullpunkt &lt;15 µrad/°C</dd>
+<dt>Spule</dt><dd>4 Ω ±10 % · 200 µH (Toleranz „±10“ ohne Einheit) · ≤95 °C</dd>
+<dt>Umgebung</dt><dd>Betrieb 0–45 °C · Lagerung −10 bis +60 °C · Geräusch ≤30 dB</dd></dl></details></article>
+<article><div><i><svg viewBox="0 0 32 32"><path d="M7 7H25V25H7ZM12 12H20V20H12ZM11 3V7M16 3V7M21 3V7M11 25V29M16 25V29M21 25V29M3 11H7M3 16H7M3 21H7M25 11H29M25 16H29M25 21H29"/></svg></i><div><label><input type="checkbox" id="esp" checked><em>03 · bestellt</em></label><h3>ESP32-S3 WROOM</h3></div></div>
+<p>Hauptcontroller für XY und RGB. Entwicklungsboard mit zwei USB-C-Buchsen und Kameraanschluss. 5 V nur am dafür vorgesehenen Board-Eingang einspeisen. Die GPIOs arbeiten mit 3,3 V.</p><a href="https://www.ebay.de/itm/306603697557">eBay ↗</a></article>
+<article><div><i><svg viewBox="0 0 32 32"><rect x="2" y="9" width="28" height="14" rx="7"/><path d="M9 16H23"/></svg></i><div><label><input type="checkbox" id="trigger" checked><em>04 · bestellt</em></label><h3>USB-PD-Trigger</h3></div></div>
+<p>Fordert 20 V vom Netzteil an. Stromgrenze, Ausgang bei fehlgeschlagener Aushandlung und Steckerbelastbarkeit prüfen.</p>
+<a href="https://de.aliexpress.com/item/1005005622939899.html">AliExpress ↗</a></article>
+<article><div><i><svg viewBox="0 0 32 32"><path d="M3 7H13V16H21V25H29M23 5V15M19 11L23 15L27 11"/></svg></i><div><label><input type="checkbox" id="buck" checked><em>05 · bestellt</em></label><h3>Step-down-Wandler</h3></div></div>
+<p>Je ein Modul für 5 V und 12 V vorgesehen. Bestellte Menge, Dauerstrom und Kühlung prüfen. Die Galvos erhalten separate ±15-V-Wandler.</p>
+<a href="https://www.ebay.de/itm/147448619049">eBay ↗</a></article>
+<article><div><i><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="3"/><path d="M14 13Q7 3 19 6L17 13M19 15Q29 8 26 20L19 17M18 19Q25 29 13 26L15 19M13 17Q3 24 6 12L13 15"/></svg></i><div><label><input type="checkbox" id="fan" checked><em>06 · vorhanden</em></label><h3>60-mm-Lüfter &amp; Jumper</h3></div></div>
+<p>Lüfterspannung und Anlaufstrom am Typenschild prüfen. Jumper für kurze Logikverbindungen nutzen. Lastleitungen brauchen geeignete Querschnitte und feste Steckverbinder.</p></article>
+</div></section>
+<article style="grid-column:1/-1"><div><i><svg viewBox="0 0 32 32"><path d="M5 4H13V12H5ZM7 4V2M11 4V2M9 12V21C9 31 24 31 24 21V15M20 15V7H28V15Z"/></svg></i><div><label><input type="checkbox" id="usb" checked><em>07 · bestellt</em></label><h3>USB-C-Verlängerung zum Flashen</h3></div></div>
+<p>Zweiten USB-C-Anschluss des ESP32-S3-Boards als Servicebuchse für Firmware und serielle Diagnose nach außen führen. Datenleitungen D+/D− und Funktion in beiden Steckerlagen prüfen. Am gewählten Board klären, welcher Port USB-UART bzw. natives USB bereitstellt.</p>
+<p><b>Getrennt vom 20-V-PD-Eingang beschriften.</b> Vor gleichzeitigem Anschluss an PC und externe 5 V anhand des Board-Schaltplans prüfen, ob eine Rückspeisung ausgeschlossen ist.</p>
+<a href="https://www.ebay.de/itm/406470074492">eBay ↗</a></article>
+</div></section>
+<section><h2>Welche Kondensatoren brauchen wir?</h2>
+<p>Ja, lokale Abblockung ist sinnvoll. Viele Module bringen bereits Kondensatoren mit. Prüfe zuerst die Bestückung und die Vorgaben der Wandler. Die folgenden Werte sind Startpunkte für die Auswahl.</p>
+<div class="grid">
+<article><em>Kurze Stromimpulse</em><h3>100 nF + 4,7–10 µF</h3><p>Bei eigener Schaltung typischerweise 100 nF Keramik direkt an jedem Versorgungspin von DAC und Logik, dazu 4,7–10 µF pro Baugruppe. Datenblatt und wirksame Kapazität unter Gleichspannung beachten.</p></article>
+<article><em>Lastwechsel</em><h3>47–220 µF als Prüfbereich</h3><p>Bei Spannungseinbrüchen am Verbraucher lokale Pufferelkos prüfen. Für 12 V und jede einzelne 15-V-Schiene z. B. 25 V Spannungsfestigkeit. Auf der −15-V-Schiene liegt der Pluspol an 0 V.</p></article>
+</div>
+<p>Restwelligkeit und Spannungseinbrüche unter Last mit dem Oszilloskop messen. Zulässige Ausgangskapazität, ESR und Einschaltstrom prüfen. Große Elkos am PD-Eingang können beim Einschalten die Schutzschaltung auslösen.</p></section>
+<section><div><h2>Weitere Teile</h2></div>
+<label><input type="checkbox" id="dual" checked><span><b>2 × ±15-V-Wandler · bestellt</b>Je einer pro Achse vorgesehen. Ausgänge getrennt halten. Stromspitzen und Mindestlast prüfen.</span></label>
+<label><input type="checkbox" id="elkos" checked><span><b>Elkos · bestellt</b>Kapazität und Spannungsfestigkeit vor Einbau prüfen.</span></label>
+<label><input type="checkbox" id="cables" checked><span><b>Kabel · bestellt</b>Strombelastbarkeit und Steckverbinder prüfen.</span></label>
+<label><input type="checkbox" id="pd"><span><b>PD-Netzteil und USB-C-Kabel</b>20-V-Profil und Leistungsreserve für alle Verbraucher inklusive Wandlerverlusten prüfen. Beispiel bei 0,5 A je Schiene für das gesamte Set ergeben sich 15 W für den Galvo und 10 W für den Laser, noch ohne Controller und Lüfter. Über 3 A ist ein für 5 A freigegebenes Kabel mit E-Marker nötig.</span></label>
+<label><input type="checkbox" id="dac"><span><b>Dual-DAC für X und Y mit analoger Ausgangsstufe</b>Der ESP32-S3 hat keinen integrierten DAC. Für ±5 V einen externen Zweikanal-DAC mit synchroner Aktualisierung und passender Pegelanpassung vorsehen. Differenziellen oder massebezogenen Eingang sowie Einschwingzeit prüfen. Bei 25 kpps bleiben 40 µs pro Punkt.</span></label>
+<label><input type="checkbox" id="rgb"><span><b>RGB-Schnittstelle mit sicherem Aus-Zustand</b>Kanäle, Polarität und Schaltschwellen der TTL-Eingänge erfragen. Bei Bedarf 74AHCT125 mit 5 V Versorgung prüfen. Bei Reset oder abgezogenem Controller muss die Laserfreigabe gesperrt bleiben.</span></label>
+<label><input type="checkbox" id="ceramics"><span><b>Keramikkondensatoren · 100 nF und ggf. 10 µF</b>Anzahl und Werte nach Modulprüfung und Messung auswählen.</span></label>
+<label><input type="checkbox" id="power"><span><b>Stromverteilung und Sicherungen</b>Hauptschalter, passende DC-Sicherungen, Klemmen, Litze, Zugentlastung und Steckverbinder. Signalrückleitungen von hohen Lastströmen freihalten.</span></label>
+<label><input type="checkbox" id="cool"><span><b>Kühlkörper und Mechanik</b>Wärmeleitmaterial, stabile Montageplatte, Halter, Abstandshalter und Lüftergitter einplanen. Der Lüfter allein ersetzt den Kühlkörper nicht.</span></label>
+<label><input type="checkbox" id="shield"><span><b>Laserschutz und Strahlfang</b>Lichtdichtes, für die Leistung geeignetes Schutzgehäuse mit verriegeltem Deckel und geeignetem Strahlfänger für den gesamten Scanbereich. Schutzbrille für alle drei Wellenlängen nach Gefährdungsbeurteilung auswählen.</span></label>
+<label><input type="checkbox" id="stop"><span><b>Unabhängige Sicherheitsabschaltung</b>Schlüsselschalter, Not-Aus, Emissionsanzeige und hardwareseitige Abschaltung bei Scannerstillstand oder Steuerungsausfall vorsehen. Nach einem Fehler nur manuell wieder freigeben.</span></label>
+</section>
+<aside><strong>Erstprüfung mit abgestecktem Lasermodul</strong>200 mW sichtbares Laserlicht kann das Auge dauerhaft schädigen. Versorgung, XY-Signale und Abschaltung zuerst mit Ersatzlast und Messgerät prüfen. Vor Laserbetrieb Schutzmaßnahmen fachkundig prüfen lassen. Direkte und reflektierte Strahlen von Personen und Tieren fernhalten.</aside>
+<footer>Planungsstand · Angaben aus den bereitgestellten Angebotstexten. Produktvarianten und Kompatibilität sind nicht bestätigt. Häkchen werden nach Möglichkeit lokal im Browser gespeichert.</footer>
+</main>
+<script>
+const boxes = [...document.querySelectorAll('input[type=checkbox]')];
+const panels = [...document.querySelectorAll('details')];
+const toggle = document.querySelector('#toggle');
+function updateCount() {
+  document.querySelector('#count').textContent =
+    boxes.filter(box => box.checked).length + ' von ' + boxes.length + ' erledigt';
+}
+for (const box of boxes) {
+  const key = 'esp32-laser.hardware.' + box.id;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null) box.checked = saved === '1';
+  } catch {}
+  box.onchange = () => {
+    updateCount();
+    try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch {}
+  };
+}
+updateCount();
+function sync() {
+  toggle.textContent = panels.every(panel => panel.open) ? 'Alle Daten ausblenden' : 'Alle Daten zeigen';
+}
+panels.forEach(panel => panel.ontoggle = sync);
+toggle.onclick = () => {
+  const open = !panels.every(panel => panel.open);
+  panels.forEach(panel => panel.open = open);
+  sync();
+};
+let previous;
+window.onbeforeprint = () => {
+  previous = panels.map(panel => panel.open);
+  panels.forEach(panel => panel.open = true);
+};
+window.onafterprint = () => panels.forEach((panel, i) => panel.open = previous[i]);
+</script>
+</html>

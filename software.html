@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software-Stack · ESP32-Laser</title>
+<link rel="stylesheet" href="projekt.css">
+<main>
+<nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a aria-current="page" href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelungsdiagramm</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
+<section><em>02 / Firmware · Entwurf</em><h1>Software-Stack</h1>
+<p>Der ESP32-S3 ist bestellt. Im Repository gibt es bisher keine Firmware. Die folgenden Bausteine sind Vorschläge, die Framework-Auswahl ist offen.</p>
+<div class="grid">
+<article><em>01 / Grundlage</em><h3>ESP-IDF · C/C++</h3><p>Vorschlag für das Ziel esp32s3. Vor der Konfiguration Flash- und PSRAM-Größe am Modul prüfen. Die Firmware startet mit gesperrter Laserfreigabe.</p><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/">ESP-IDF-Handbuch ↗</a></article>
+<article><em>02 / Service</em><h3>USB &amp; serielle Diagnose</h3><p>Den Programmierport zuerst direkt am PC identifizieren. Flashen, Bootprotokoll und Reset testen. Anschließend die USB-C-Verlängerung als Datenverbindung prüfen.</p></article>
+<article><em>03 / Bewegung</em><h3>SPI &amp; Dual-DAC</h3><p>XY-Punkte puffern und beide Kanäle gemeinsam aktualisieren. Bei 20 kpps bleiben 50 µs je Punkt. Timing mit Logikanalysator und Ausgangspegel mit Oszilloskop prüfen.</p></article>
+<article><em>04 / Farbe</em><h3>RGB über GPIO</h3><p>Die drei digitalen Farbsignale synchron zu XY ausgeben. TTL-Grenze von 20 kHz beachten. Reset, Pufferunterlauf und Kommunikationsabbruch zuerst an Ersatzlasten testen.</p></article>
+</div></section><aside><strong>Sicherheitskette</strong>Ein unabhängiger Hardwarepfad muss die Emission auch bei blockierter Firmware und Scannerstillstand unterbrechen.</aside></main>
+</html>
