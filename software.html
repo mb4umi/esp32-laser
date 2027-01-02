@@ -13,5 +13,17 @@
 <article><em>02 / Service</em><h3>USB &amp; serielle Diagnose</h3><p>Den Programmierport zuerst direkt am PC identifizieren. Flashen, Bootprotokoll und Reset testen. Anschließend die USB-C-Verlängerung als Datenverbindung prüfen.</p></article>
 <article><em>03 / Bewegung</em><h3>SPI &amp; Dual-DAC</h3><p>XY-Punkte puffern und beide Kanäle gemeinsam aktualisieren. Bei 20 kpps bleiben 50 µs je Punkt. Timing mit Logikanalysator und Ausgangspegel mit Oszilloskop prüfen.</p></article>
 <article><em>04 / Farbe</em><h3>RGB über GPIO</h3><p>Die drei digitalen Farbsignale synchron zu XY ausgeben. TTL-Grenze von 20 kHz beachten. Reset, Pufferunterlauf und Kommunikationsabbruch zuerst an Ersatzlasten testen.</p></article>
+</div></section>
+<section id="usb"><em>Konzept · noch nicht implementiert</em><h2>MadMapper oder TouchDesigner über USB</h2>
+<p>Der Rechner ist USB-Host. Auf ihm übersetzt ein kleines Programm lokale OSC-Nachrichten in serielle USB-Daten. Die Serviceverlängerung führt zum nativen USB-Port des ESP32-S3. Buchse und Rückspeiseschutz vorab prüfen. Der PD-Eingang bleibt separat.</p>
+<div class="grid">
+<article><h3>Erster Test mit Steuerwerten</h3>
+<p>In MadMapper „OSC Out“ mit Custom-Ziel oder in TouchDesigner „OSC Out CHOP“ verwenden. Als Ziel beispielsweise 127.0.0.1, UDP-Port 9000 einstellen. Ein Kanal <code>/xy/size</code> sendet einen Wert zwischen 0 und 1.</p>
+<p>Das lokale Programm prüft Adresse, Typ und Bereich und sendet nummerierte Datensätze über USB CDC (TinyUSB). Nur dieses Programm öffnet den Port. Zuerst bei abgestecktem Laser die Werte vom ESP32 zurückmelden lassen und mit dem Sender vergleichen.</p>
+<a href="https://madmapper.com/files/09-Modules.pdf#page=7">MadMapper OSC Out ↗</a><a href="https://docs.derivative.ca/OSC_Out_CHOP">TouchDesigner OSC Out ↗</a></article>
+<article><h3>Wenn ganze Konturen nötig sind</h3>
+<p>OSC-Steuerwerte wählen intern erzeugte Muster. Für frei gezeichnete Konturen muss die Anwendung geordnete Punkte einschließlich Dunkelstrecken liefern. Die Verfügbarkeit eines passenden Exports je Version prüfen. Video lässt sich nicht direkt an den DAC senden.</p>
+<p>Bei 20.000 Punkten/s und je 2 Byte für X und Y plus 1 Byte für RGB und Blanking fallen 100 kB/s vor Paketdaten an. Blöcke mit Länge, Sequenz und Prüfsumme puffern und lokal getaktet ausgeben. Durchsatz und Pufferstand messen.</p>
+<p>Bei Timeout, Fehler oder Unterlauf dunkel schalten, Puffer verwerfen und manuelle Freigabe verlangen. Keine Freigabe über OSC.</p></article>
 </div></section><aside><strong>Sicherheitskette</strong>Ein unabhängiger Hardwarepfad muss die Emission auch bei blockierter Firmware und Scannerstillstand unterbrechen.</aside></main>
 </html>

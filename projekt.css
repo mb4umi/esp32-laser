@@ -141,3 +141,38 @@ td button{border:0;text-align:left;padding:6px}
 td button{display:inline}
 td a:after,#source a:after{content:''}
 }
+
+.layers,.layers label{display:flex;align-items:center;gap:10px}
+.layers label{padding:7px 12px;border:1px solid #becbc1;border-radius:22px;font-weight:650;font-size:15px}
+.power,#power{--wire:#ffad44}
+.signal,#signal{--wire:#61ddff}
+.layers input{appearance:none;transform:none;width:36px;height:21px;padding:3px;border-radius:20px;background:#ccd5d0;cursor:pointer}
+.layers input:before{content:'';display:block;width:15px;height:15px;border-radius:50%;background:#102e2a}
+.layers input:checked{background:var(--wire)}
+.layers input:checked:before{margin-left:auto}
+.wireview{display:grid;grid-template-columns:minmax(0,1fr) 238px;align-items:stretch}
+.wireview .model{margin:0;overflow:hidden}
+.routes{position:relative;padding:14px}
+#nets{display:block;position:absolute;inset:40px 6px 10px 12px;overflow:auto;scrollbar-width:thin}
+#nets strong{display:block;font-size:14px;margin:10px 0 4px}
+#nets button{width:98%;text-align:left;border:0;border-radius:8px;font-size:13px;padding:9px}
+#nets button:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--wire);margin-right:8px}
+#scene [data-wire]{cursor:pointer}
+#ends{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 14px/1.6 monospace;color:white;padding:13px;background:#173f39}
+#ends b{display:inline-block;border:1px solid;border-radius:50%;width:24px;margin-right:8px}
+@media(max-width:750px){
+.wireview{grid-template-columns:100%}
+.routes{height:220px}
+#ends{display:grid;justify-content:start;text-align:left;font-size:12px}
+#ends b{text-align:center}
+}
+@media print{.tools,.routes{display:none}.wireview{display:block}.wireview #ends{display:flex}}
+.pinplan table{table-layout:fixed;overflow-wrap:anywhere}
+.pinplan td{white-space:normal}
+@media(max-width:600px){.pinplan td,.pinplan th{font-size:12px;padding:5px}}
+@media print{.pinplan::details-content{content-visibility:visible}.pinplan tr{break-inside:avoid}}
+#legend{justify-content:flex-start;background:#102e2a;color:white;padding:12px 16px;border-radius:12px;font-size:13px;gap:8px 18px}
+#legend:empty{display:none}
+#legend span:before,#connections td:first-child:before{content:'';display:inline-block;width:19px;height:7px;vertical-align:middle;border-radius:4px;margin-right:6px;background:var(--wire)}
+#connections td:first-child:before,#nets button:before{box-shadow:0 0 0 1px #132b2940}
+#connections,#legend{print-color-adjust:exact}

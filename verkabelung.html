@@ -7,14 +7,37 @@
 <main>
 <nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a aria-current="page" href="verkabelung.html">Verkabelung</a><a href="aufbau.html">3D-Aufbau</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
 <section class="intro"><em>03 / Elektronik · Entwurf</em><h1>Verkabelung</h1>
-<div><span>Strom und Signale im Gesamtplan. Nur Punkte markieren Abzweige an Kreuzungen.</span><a href="gesamtplan.svg">Grafik öffnen ↗</a></div>
-<figure class="plan" tabindex="0"><img src="gesamtplan.svg" alt="20 V versorgen zwei Galvo-Wandler und zwei Step-downs. Der ESP32 steuert über DAC und XY-Stufe die Treiber sowie über den TTL-Puffer den Laser. Die unabhängige Abschaltung trennt die Laserversorgung."></figure>
+<div class="tools">
+<span class="layers"><label><input id="power" type="checkbox" role="switch"> Strom</label><label><input id="signal" type="checkbox" role="switch" checked> Signal</label></span>
+<span class="actions"><button id="all">Gesamtansicht</button><button id="home">3D-Ansicht</button><button id="top">Draufsicht</button><button id="split" aria-pressed="false">Explosion</button></span>
+</div>
+<div class="wireview">
+<figure class="model">
+<svg id="scene" viewBox="0 0 1000 600" tabindex="0" role="img" aria-label="Leitungen auf der Montageplatte. Mit Pfeiltasten drehen, Verbindung in der Liste auswählen."></svg>
+<figcaption id="ends" aria-live="polite"></figcaption>
+</figure>
+<article class="routes"><em>Verbindungen</em><div id="nets"></div></article>
+</div>
+<div id="legend" aria-label="Leitungsfarben"></div>
+<p>Gleiche Farbe bedeutet gleiche Spannung oder Signalart. Die 0‑V-Rückleiter der beiden Galvo-Wandler getrennt halten. Die Lage der nativen USB-C-Buchse ist vorläufig.</p>
+<p>Ziehen zum Drehen · Leitung auswählen zum Vergrößern · A und B markieren die beiden Kontakte. Die Schalter ändern nur die Anzeige.</p>
+<p>ESP32 mit Antenne rechts, linke Stiftleiste der Pinzeichnung unten, gezählt ab Antenne. Auf der geplanten Platine sitzt der MCP4922 oben, der 74AHCT125 unten. Der helle Punkt markiert Pin 1. Leitungen sind zur besseren Sicht über die Bauteile gelegt. Mit * markierte Klemmen sind Platzhalter, ihre Lage und Pinfolge sind offen.</p>
+<a href="software.html#usb">MadMapper und TouchDesigner über USB ↗</a>
+<details class="pinplan"><summary>Alle Verbindungen und Pinbelegungen</summary>
+<p>Planungsstand, kein vollständiger Schaltplan. Die Verlängerung gehört an die native USB-Buchse. Keine zusätzlichen Drähte an die GPIOs löten. Motor- und Schutzleitungen sind als Kabelgruppen zusammengefasst.</p>
+<table><thead><tr><th>Verbindung</th><th>A</th><th>B</th></tr></thead><tbody id="connections"></tbody></table>
+<p>Offen sind unter anderem die Beschaltung von /SHDN (DAC Pin 9), die Referenzspannung, Versorgung und Rückleiter der Analogstufe, die TTL-Bezugsmasse und die sichere Sperre über /OE (Puffer Pins 1, 4, 10). Die Sicherheitskette muss unabhängig von USB und Firmware wirken.</p>
+<a href="https://ww1.microchip.com/downloads/en/DeviceDoc/22250A.pdf#page=17">MCP4922 · Tabelle 3-1 ↗</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf">SN74AHCT125 · Pinbelegung ↗</a>
+</details>
+<details open><summary>Gesamtplan als Schaltübersicht</summary>
+<div><span>Strom und Signale im Gesamtplan. Gleichartige Leitungen zwischen zwei Modulen sind gebündelt. Punkte markieren Abzweige.</span><a id="openPlan" href="gesamtplan.svg" target="_blank" rel="noopener">Grafik öffnen ↗</a></div>
+<figure class="plan" tabindex="0"><img src="gesamtplan.svg" alt="20 V versorgen zwei Galvo-Wandler und zwei Step-downs. Der ESP32 steuert über DAC und XY-Stufe die Treiber sowie über den TTL-Puffer den Laser. Die unabhängige Abschaltung trennt die Laserversorgung."></figure></details>
 <aside><strong>Erste Tests ohne Laser</strong>Lasermodul physisch abstecken. Not-Aus, offener Deckel, Scannerstillstand und Steuerungsausfall müssen die Emission unabhängig sperren. Nach Fehlern nur manuell freigeben.</aside>
 </section>
 <section><h2>Vor dem Anschluss</h2>
 <div class="grid"><article><h3>Versorgung</h3><p>20 V und beide Step-down-Ausgänge vor Anschluss messen. Pro Zweig eigene Hin- und Rückleitung. ±15-V-Ausgänge der beiden DD39AJPA getrennt halten. Laut Angebot maximal 20 W je Board, bei symmetrischer Last 0,67 A je Schiene. Mindestlast, Einschaltstrom und Galvo-Spitzen prüfen.</p><p>Pufferelkos parallel an die Treibereingänge, auf der negativen Schiene Plus an 0 V. Lüfter erst nach Prüfung zuordnen. Versorgung von XY-Stufe und Schutzschaltung noch auslegen.</p></article>
 <article><h3>Signale und Service</h3><p>3,3 V vom Board zum DAC nur bei passender Referenz und ausreichender Reglerreserve nutzen. SPI-Pegel, lokale Abblockung, Masseführung und ±5-V-Eingänge (differenziell oder massebezogen) prüfen. RGB-Puffer beim Start sperren. TTL-Polarität und Pegel bestätigen.</p><p>Service und PD getrennt beschriften. Beim Flashen externe 5 V trennen, bis Rückspeisung ausgeschlossen ist. Stecker und Pinfolge am Gerät prüfen.</p></article></div></section>
-<section><h2>ESP32-S3 WROOM</h2><p>Draufsicht nach Produktfoto mit Antenne oben. Zahlen bezeichnen GPIOs. Blau kennzeichnet geplante Signale und natives USB, Orange die Versorgung.</p>
+<section><h2>ESP32-S3 WROOM</h2><p>Draufsicht nach Produktfoto mit Antenne oben. Zahlen bezeichnen GPIOs. Die Farben entsprechen der Legende im Modell. USB wird über die Buchse geführt.</p>
 <div class="grid"><article><svg class="board" viewBox="0 0 430 565" role="img" aria-label="ESP32-S3 WROOM, Draufsicht mit Antenne oben und 20 Anschlüssen auf jeder Seite" xmlns="http://www.w3.org/2000/svg">
 <rect x="106" y="46" width="218" height="494" rx="9" fill="#16292c"/>
 <rect x="133" y="7" width="164" height="217" rx="4" fill="#10191c"/>
@@ -26,56 +49,16 @@
 <g fill="white"><text x="215" y="326">KAMERA</text><text x="165" y="414">RST</text><text x="265" y="414">BOOT</text></g>
 <g fill="#889392"><rect x="146" y="354" width="38" height="38"/><rect x="246" y="354" width="38" height="38"/><rect x="139" y="482" width="63" height="68" rx="6"/><rect x="228" y="482" width="63" height="68" rx="6"/></g>
 <circle cx="165" cy="373" r="13"/><circle cx="265" cy="373" r="13"/>
-<text x="170" y="523">USB-C</text><text x="259" y="523">USB-C</text><rect x="5" y="54" width="90" height="21" rx="5" fill="#ffe3b9"/><text x="50" y="70" fill="#173c39">3V3</text><circle cx="119" cy="64" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="78" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="94" fill="#173c39">EN</text><circle cx="119" cy="88" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="102" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="118" fill="#173c39">R 4</text><circle cx="119" cy="112" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="126" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="142" fill="#173c39">G 5</text><circle cx="119" cy="136" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="150" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="166" fill="#173c39">B 6</text><circle cx="119" cy="160" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="174" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="190" fill="#173c39">7</text><circle cx="119" cy="184" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="198" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="214" fill="#173c39">15</text><circle cx="119" cy="208" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="222" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="238" fill="#173c39">16</text><circle cx="119" cy="232" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="246" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="262" fill="#173c39">17</text><circle cx="119" cy="256" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="270" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="286" fill="#173c39">18</text><circle cx="119" cy="280" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="294" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="310" fill="#173c39">8</text><circle cx="119" cy="304" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="318" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="334" fill="#173c39">3</text><circle cx="119" cy="328" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="342" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="358" fill="#173c39">46</text><circle cx="119" cy="352" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="366" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="382" fill="#173c39">9</text><circle cx="119" cy="376" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="390" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="406" fill="#173c39">CS 10</text><circle cx="119" cy="400" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="414" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="430" fill="#173c39">MOSI 11</text><circle cx="119" cy="424" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="438" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="454" fill="#173c39">SCK 12</text><circle cx="119" cy="448" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="462" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="50" y="478" fill="#173c39">LDAC 13</text><circle cx="119" cy="472" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="486" width="90" height="21" rx="5" fill="#eef1ec"/><text x="50" y="502" fill="#173c39">14</text><circle cx="119" cy="496" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="5" y="510" width="90" height="21" rx="5" fill="#ffe3b9"/><text x="50" y="526" fill="#173c39">5V</text><circle cx="119" cy="520" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="54" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="70" fill="#173c39">TX</text><circle cx="311" cy="64" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="78" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="94" fill="#173c39">RX</text><circle cx="311" cy="88" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="102" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="118" fill="#173c39">1</text><circle cx="311" cy="112" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="126" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="142" fill="#173c39">2</text><circle cx="311" cy="136" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="150" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="166" fill="#173c39">42</text><circle cx="311" cy="160" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="174" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="190" fill="#173c39">41</text><circle cx="311" cy="184" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="198" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="214" fill="#173c39">40</text><circle cx="311" cy="208" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="222" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="238" fill="#173c39">39</text><circle cx="311" cy="232" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="246" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="262" fill="#173c39">38</text><circle cx="311" cy="256" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="270" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="286" fill="#173c39">37</text><circle cx="311" cy="280" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="294" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="310" fill="#173c39">36</text><circle cx="311" cy="304" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="318" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="334" fill="#173c39">35</text><circle cx="311" cy="328" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="342" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="358" fill="#173c39">0</text><circle cx="311" cy="352" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="366" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="382" fill="#173c39">45</text><circle cx="311" cy="376" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="390" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="406" fill="#173c39">48</text><circle cx="311" cy="400" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="414" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="430" fill="#173c39">47</text><circle cx="311" cy="424" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="438" width="90" height="21" rx="5" fill="#eef1ec"/><text x="380" y="454" fill="#173c39">21</text><circle cx="311" cy="448" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="462" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="380" y="478" fill="#173c39">20 D+</text><circle cx="311" cy="472" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="486" width="90" height="21" rx="5" fill="#c9e6ff"/><text x="380" y="502" fill="#173c39">19 D−</text><circle cx="311" cy="496" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-<rect x="335" y="510" width="90" height="21" rx="5" fill="#ffe3b9"/><text x="380" y="526" fill="#173c39">GND</text><circle cx="311" cy="520" r="6" fill="#101615" stroke="#e4bf79" stroke-width="3"/>
-</g></svg></article>
+<text x="170" y="523">USB-C</text><text x="259" y="523">USB-C</text><g id="headerPins"></g></g></svg></article>
 <article><em>40 Pins / 2 × USB-C</em><h3>Vor dem Verdrahten prüfen</h3>
 <p>Das Foto zeigt ein Entwicklungsboard mit Kameraanschluss. Die Beschriftung ist teilweise schwer lesbar. Die Zeichnung ist eine vorläufige Zuordnung, kein bestätigter Schaltplan.</p>
-<dl><dt>GPIO10–13 · SPI</dt><dd>CS wählt den DAC aus. MOSI überträgt die Daten, SCK den Takt. LDAC kann beide Ausgänge gemeinsam aktualisieren.</dd>
-<dt>GPIO4–6 · Farbkanäle</dt><dd>Erst nach Prüfung der Kameraleitungen und der TTL-Eingänge verwenden. Keine 5 V an GPIOs anlegen.</dd>
-<dt>GPIO19 / 20 · USB D− / D+</dt><dd>Für natives USB reservieren. Die Position der USB-Buchsen lässt sich aus dem Foto allein nicht sicher ableiten.</dd>
+<dl><dt>SPI und LDAC</dt><dd>CS wählt den DAC aus. MOSI überträgt die Daten, SCK den Takt. LDAC kann beide Ausgänge gemeinsam aktualisieren.</dd>
+<dt>Farbkanäle</dt><dd>Erst nach Prüfung der Kameraleitungen und der TTL-Eingänge verwenden. Keine 5 V an GPIOs anlegen.</dd>
+<dt>USB-C-Kabel</dt><dd>Die Serviceverlängerung direkt am nativen Port einstecken. Die Position der USB-Buchsen lässt sich aus dem Foto allein nicht sicher ableiten.</dd>
 <dt>Weitere Einschränkungen</dt><dd>Boot-Pins 0, 3, 45 und 46 freihalten. GPIO35–37 können vom Speicher belegt sein. TX/RX für Diagnose reservieren.</dd></dl>
 </article></div></section>
 <section><h2>Quellen &amp; Abgleich</h2><article><p>Grundlage der Stiftleisten ist das bereitgestellte Foto. Die GPIO-Funktionen wurden mit Espressifs Referenz abgeglichen. Die physische Pinfolge des DevKitC-1 weicht ab. Das eBay-Angebot nennt das N16R8-Set mit OV3660.</p>
 <a href="https://github.com/espressif/esp-dev-kits/blob/fb42ad1fced7f2457137263c2b7492850f978bce/docs/en/esp32-s3-devkitc-1/user_guide_v1.1.rst">Espressif · GPIO-Tabelle ↗</a>
 <a href="https://www.ebay.de/itm/306603697557">Board auf eBay ↗</a>
 <a href="http://wiki.fluidnc.com/en/hardware/ESP32-S3_Pin_Reference">FluidNC · Pinreferenz ↗</a></article></section>
-</main></html>
+<script src="modell.js"></script><script src="plan.js"></script><script src="verkabelung.js"></script><script src="aufbau.js"></script></main></html>

@@ -2,37 +2,34 @@ const byId = id => document.getElementById(id);
 const scene = byId('scene');
 const select = byId('part');
 const fields = ['width','depth','height'].map(byId);
-const buck = '<a href="https://www.ebay.de/itm/147448619049">LM2596S laut Händler</a>, ohne zusätzlichen Kühlkörper.';
-const bipolar = 'Reserve für DD39AJPA. Platinenmaß und Bauhöhe der Elkos offen.';
-const driver = 'Reserve inklusive Klemmen und optionaler Pufferelkos. Ausführung des Sets offen.';
-const parts = [];
-function add(name, x, y, w, d, h, kind, note) {
-  parts.push({name,x,y,w,d,h,kind,note,initial:[w,d,h],id:parts.length});
-}
-// Koordinaten ab der hinteren linken Plattenecke, in mm.
-add('PD-Trigger',10,0,30,30,12,'power','Reserve. Vergleich <a href="https://www.adafruit.com/product/5807">HUSB238</a> mit 24,5 × 20,2 × 4,9.');
-add('DC-Verteilung',50,5,72,48,30,'fuse','Reserve für Hauptschalter, Klemmen und abgesicherte Abgänge.');
-add('Step-down 5 V',135,6,43,21,14,'power',buck);
-add('Step-down 12 V',135,38,43,21,14,'power',buck);
-add('±15 V · X',190,7,60,55,30,'power',bipolar);
-add('±15 V · Y',260,7,60,55,30,'power',bipolar);
-add('Lüfter',415,8,25,60,60,'fan','60 mm laut Bestand. Dicke nach <a href="https://noctua.at/en/nf-a6x25-flx/specification">Noctua NF-A6x25</a> als Vergleich. Gitter zusätzlich.');
-add('USB-C-Service',0,95,28,18,14,'usb','Reserve für Buchse und Halter. Stecker und Biegeradius nachmessen.');
-add('ESP32-S3 CAM',38,81,62,30,16,'esp','Reserve für das <a href="https://www.ebay.de/itm/306603697557">N16R8-Board</a>. Nur das <a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf">WROOM-1-Funkmodul</a> misst 18 × 25,5 × 3,1.');
-add('DAC · XY · RGB',110,80,65,56,20,'logic','Reserve für eigene Platine mit <a href="https://ww1.microchip.com/downloads/en/DeviceDoc/22250A.pdf">MCP4922-SL</a> (SOIC-14), Referenz, Analogstufe und <a href="https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf">74AHCT125D</a> (max. 8,75 × 6,2 × 1,75).');
-add('Treiber X',187,80,78,62,28,'driver',driver);
-add('Treiber Y',275,80,78,62,28,'driver',driver);
-add('Sicherheitskette',345,155,85,62,34,'fuse','Reserve für Hardwareabschaltung, Überwachung und Deckelkontakt.');
-add('Bedienfeld',345,232,85,45,46,'control','Reserve für Not-Aus, Schlüsselschalter und Emissionsanzeige.');
-add('RGB-Laser',12,162,170,110,90,'laser','Reserve nach Verpackungsmaß (17 × 11 × 9 cm) laut Angebot. Modul, Kühlkörper und Austrittshöhe separat messen.');
-add('XY-Galvo',200,177,130,80,90,'galvo','Scanner laut neuer Angebotsangabe. Bezug auf Block oder Set noch prüfen. Je Spiegel 12 × 7 × 0,9 laut <a href="hardware.html#galvo">Angebotstext</a>.');
-add('Strahlfang',180,317,165,17,68,'trap','Reserve. Die Schutzwirkung lässt sich aus dem Platzmodell nicht ableiten.');
-
 const number = p => String(p.id+1).padStart(2,'0');
 const label = p => number(p)+' · '+p.name;
 const size = p => [p.w,p.d,p.h].join(' × ').replaceAll('.',',');
 const changed = p => [p.w,p.d,p.h].some((v,i)=>v!==p.initial[i]);
-for (const p of parts) {
+const dimensionsKey='esp32-laser.dimensions.v1';
+function loadDimensions(){
+  try {
+    const saved=JSON.parse(localStorage.getItem(dimensionsKey)) || {};
+    for(const p of parts){
+      const size=saved[p.name];
+      [p.w,p.d,p.h]=Array.isArray(size) && size.length===3 &&
+        size.every(v=>Number.isFinite(v) && v>=1 && v<=500) ? size : p.initial;
+    }
+  } catch { /* Lokale Dateien können ohne Browser-Speicher laufen. */ }
+}
+function saveDimensions(){
+  try {
+    const sizes=parts.filter(changed).map(p=>[p.name,[p.w,p.d,p.h]]);
+    localStorage.setItem(dimensionsKey,JSON.stringify(Object.fromEntries(sizes)));
+  } catch { byId('storageNote').textContent='Speicherung blockiert. Maße gelten nur auf dieser Seite.'; }
+}
+loadDimensions();
+window.addEventListener('storage',e=>{
+  if(e.key && e.key!==dimensionsKey)return;
+  loadDimensions();
+  if(select)choose(selected.id); else draw();
+});
+if (select) for (const p of parts) {
   select.add(new Option(label(p),p.id));
   const row = byId('rows').insertRow();
   row.innerHTML = '<td><button>'+label(p)+'</button></td><td></td><td>'+p.note+'</td>';
@@ -42,7 +39,9 @@ for (const p of parts) {
   };
 }
 let angle = -0.31, tilt = 0.57, exploded = false;
-let selected, conflicts;
+let selected, conflicts = new Set();
+const wiring = select ? null : createWiring(parts,draw);
+if(wiring) { angle=-.12; tilt=.38; }
 function choose(id) {
   selected = parts[id];
   select.value = id;
@@ -115,16 +114,36 @@ function draw() {
   for(const p of order) {
     const {x,y,w,d,h,kind,id}=p, z=lift(p);
     const accent=conflicts.has(p)?'#ff755d':p===selected?'#c5fc65':'#f1f8f3';
-    html+='<g data-id="'+id+'"><title>'+label(p)+' · '+size(p)+' mm</title>';
+    html+='<g opacity="'+(wiring && !wiring.inFocus(p) ? .18 : 1)+'" data-id="'+id+'"><title>'+label(p)+' · '+size(p)+' mm</title>';
     if(z)line([x,y,0],[x,y,z],'#f4fff8','4 3');
     const piece=(a,b,k,W,D,H,color)=>box(x+a*w,y+b*d,z+k*h,W*w,D*d,H*h,color);
     const metal='#dae5e7', dark='#33434a', gold='#ffc265';
-    if(['power','logic','driver','esp'].includes(kind)) {
+    if(kind==='esp') {
+      piece(0,0,0,1,1,.15,dark);
+      piece(.6,.15,.15,.37,.7,.5,'#122226');
+      piece(.6,.16,.65,.27,.68,.25,metal);
+      for(const b of sockets)piece(0,b,.15,.13,.25,.5,metal);
+      piece(.4,.2,.15,.04,.6,.18,metal);
+      header.forEach((pins,side)=>pins.forEach((_,index)=>{
+        const [px,py]=pad(side,index);
+        piece(px-.014,py-.033,.15,.028,.066,0,gold);
+      }));
+    } else if(kind==='logic') {
+      piece(0,0,0,1,1,.15,'#116a55');
+      for(const b of [.1,.6]){
+        for(let i=0;i<7;i++)for(const a of [.16,.42])
+          piece(a-.035,b+i*.045-.013,.15,.07,.026,.05,metal);
+        piece(.19,b-.025,.15,.2,.32,.19,'#19252c');
+        piece(.21,b,.34,.025,.025,0,metal);
+      }
+      piece(.61,.08,.15,.31,.34,.2,dark);
+      piece(.56,.58,.15,.14,.33,.2,metal);
+    } else if(['power','driver'].includes(kind)) {
       piece(0,0,0,1,1,.15,kind==='power'?'#3089a7':'#178267');
       for(const b of [.05,.87])for(let i=0;i<10;i++)piece(.035+i*.095,b,.15,.046,.065,0,gold);
-      piece(.34,.26,.15,.36,.48,.42,kind==='esp'?metal:dark);
+      piece(.34,.26,.15,.36,.48,.42,dark);
       piece(.04,.22,.15,.19,.56,.85,kind==='driver'?gold:metal);
-      piece(.77,.21,.15,.17,.58,.67,kind==='esp'?dark:'#a0c9d6');
+      piece(.77,.21,.15,.17,.58,.67,'#a0c9d6');
     } else if(kind==='laser') {
       piece(0,0,0,1,1,.35,dark);
       piece(.05,.06,.35,.82,.88,.65,metal);
@@ -153,19 +172,23 @@ function draw() {
     const [a,b]=project(x+w/2,y+d/2,z+h);
     pins.push('<g data-id="'+id+'" transform="translate('+a+' '+b+')"><title>'+label(p)+'</title><circle r="16" fill="'+accent+'" stroke="#123732" stroke-width="2"/><text text-anchor="middle" y="5" font-family="monospace" font-size="15" font-weight="bold" fill="#102e2a">'+number(p)+'</text></g>');
   }
-  scene.innerHTML=html+pins.join('');
+  scene.innerHTML=html+(wiring ? wiring.render(scene,project,lift) : pins.join(''));
 }
+if(select){
 select.onchange=()=>choose(select.value);
 for(const field of fields)field.oninput=()=>{
   if(fields.every(f=>f.value && f.validity.valid)){
     [selected.w,selected.d,selected.h]=fields.map(f=>f.valueAsNumber);
+    saveDimensions();
     update();
   }
 };
 byId('reset').onclick=()=>{
   for(const p of parts)[p.w,p.d,p.h]=p.initial;
+  saveDimensions();
   choose(selected.id);
 };
+}
 byId('home').onclick=()=>{angle=-.31;tilt=.57;draw()};
 byId('top').onclick=()=>{angle=tilt=0;draw()};
 byId('split').onclick=e=>{
@@ -180,7 +203,7 @@ function rotate(dx,dy) {
 }
 let drag;
 scene.onpointerdown=e=>{
-  drag={x:e.clientX,y:e.clientY,id:e.target.closest('[data-id]')?.dataset.id};
+  drag={x:e.clientX,y:e.clientY,id:wiring ? e.target.closest('[data-wire]')?.dataset.wire : e.target.closest('[data-id]')?.dataset.id};
   scene.setPointerCapture(e.pointerId);
 };
 scene.onpointermove=e=>{
@@ -190,10 +213,10 @@ scene.onpointermove=e=>{
   rotate(dx*.009,dy*.007);
   drag={x:e.clientX,y:e.clientY};
 };
-scene.onpointerup=()=>{if(drag?.id!=null)choose(drag.id);drag=null};
+scene.onpointerup=()=>{if(drag?.id!=null)(wiring ? wiring.choose : choose)(drag.id);drag=null};
 scene.onpointercancel=()=>drag=null;
 scene.onkeydown=e=>{
   const delta={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
   if(delta){e.preventDefault();rotate(...delta)}
 };
-choose(14);
+if(wiring) wiring.choose(0); else choose(14);
