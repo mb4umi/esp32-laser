@@ -2,11 +2,11 @@ const byId = id => document.getElementById(id);
 const scene = byId('scene');
 const select = byId('part');
 const fields = ['width','depth','height'].map(byId);
-const number = p => String(p.id+1).padStart(2,'0');
+const number = p => String(p.position).padStart(2,'0');
 const label = p => number(p)+' · '+p.name;
 const size = p => [p.w,p.d,p.h].join(' × ').replaceAll('.',',');
 const changed = p => [p.w,p.d,p.h].some((v,i)=>v!==p.initial[i]);
-const dimensionsKey='esp32-laser.dimensions.v1';
+const dimensionsKey='esp32-laser.dimensions.v2';
 function loadDimensions(){
   try {
     const saved=JSON.parse(localStorage.getItem(dimensionsKey)) || {};
@@ -38,10 +38,9 @@ if (select) for (const p of parts) {
     byId('editor').scrollIntoView({block:'center'});
   };
 }
-let angle = -0.31, tilt = 0.57, exploded = false;
+let angle = -0.18, tilt = 0.39, exploded = false;
 let selected, conflicts = new Set();
-const wiring = select ? null : createWiring(parts,draw);
-if(wiring) { angle=-.12; tilt=.38; }
+const wiring = select ? null : createWiring(wiringParts,draw);
 function choose(id) {
   selected = parts[id];
   select.value = id;
@@ -49,13 +48,17 @@ function choose(id) {
   update();
 }
 function update() {
+  // Auch bei geänderter Dicke liegt die Metallseite bündig an der Wand.
+  for (const p of parts) {
+    if (p.kind==='driver') p.x = plate.width-p.w;
+  }
   const issues = [];
   conflicts = new Set();
   for (const p of parts) {
     const row = byId('rows').rows[p.id];
     row.classList.toggle('selected',p===selected);
     row.cells[1].textContent = size(p)+(changed(p)?' *':'');
-    if (p.x+p.w>440 || p.y+p.d>350 || p.h>120) {
+    if (p.x<0 || p.x+p.w>plate.width+1e-8 || p.y+p.d>plate.depth || p.h>plate.height) {
       issues.push(p.name+' ragt aus dem Bauraum');
       conflicts.add(p);
     }
@@ -68,7 +71,7 @@ function update() {
     }
   }
   byId('source').innerHTML = selected.note+' Ausgangsmaß '+selected.initial.join(' × ')+' mm. * Eigene Eingabe.';
-  byId('result').textContent = issues.join(' · ') || 'Alle 17 Bauräume passen ohne Überschneidung auf die Platte.';
+  byId('result').textContent = issues.join(' · ') || `Alle ${parts.length} Bauräume passen ohne Überschneidung auf die Platte.`;
   byId('result').style.color = issues.length?'#ab3212':'';
   draw();
 }
@@ -76,11 +79,13 @@ function update() {
 // Orthografische Projektion. Sichtbare Seiten vor der Deckfläche zeichnen.
 function draw() {
   const c=Math.cos(angle), s=Math.sin(angle), t=Math.cos(tilt), u=Math.sin(tilt);
-  const height = exploded ? 210 : 120;
-  const scale = Math.min(912/(440*Math.abs(c)+350*Math.abs(s)),
-    548/((440*Math.abs(s)+350*Math.abs(c))*t+height*u));
+  const {width,depth} = plate;
+  if(wiring)for(const p of parts)if(p.kind==='driver')p.x=width-p.w;
+  const height = plate.height + (exploded ? 60 : 0);
+  const scale = Math.min(912/(width*Math.abs(c)+depth*Math.abs(s)),
+    548/((width*Math.abs(s)+depth*Math.abs(c))*t+height*u));
   function project(x,y,z) {
-    x-=220; y-=175;
+    x-=width/2; y-=depth/2;
     return [500+scale*(x*c-y*s),300+scale*((x*s+y*c)*t-(z-height/2)*u)];
   }
   let html='';
@@ -104,21 +109,38 @@ function draw() {
     }
     polygon(top,color);
   }
-  box(0,0,-6,440,350,6,'#a8bdb5');
-  for(let x=20;x<440;x+=20)line([x,0,0],[x,350,0],'#8ba69e');
-  for(let y=20;y<350;y+=20)line([0,y,0],[440,y,0],'#8ba69e');
-  const lift = p => exploded ? 20+Math.floor(p.y/75)*19 : 0;
+  box(0,0,-6,width,depth,6,'#a8bdb5');
+  for(let x=20;x<width;x+=20)line([x,0,0],[x,depth,0],'#8ba69e');
+  for(let y=20;y<depth;y+=20)line([0,y,0],[width,y,0],'#8ba69e');
+  // Die Kontur fasst den PD-Eingang, die Verteilung und vier Wandler zusammen.
+  polygon([[1,0,0],[166,0,0],[166,119,0],[29,119,0],[29,61,0],[1,61,0]],'#ffca6444','#a16b20');
+  const lift = p => lids.includes(p) ? plate.height-p.h+(exploded?60:0)
+    : exploded ? 20+Math.floor(p.y/70)*19 : 0;
   const distance = p => (p.x+p.w/2)*s+(p.y+p.d/2)*c;
-  const order = [...parts].sort((a,b)=>distance(a)-distance(b));
+  const order = [...(wiring ? wiringParts : parts)].sort((a,b)=>distance(a)-distance(b));
+  // Ausschnitt der rechten Gehäusewand hinter den Metallflächen.
+  const wall = () => polygon([[width,0,0],[width,136,0],[width,136,88],[width,0,88]],'#b2e3ff66','#80d7ff');
+  if(s<=0) wall();
   const pins=[];
   for(const p of order) {
+    if(lids.includes(p) && !wiring.inFocus(p))continue;
     const {x,y,w,d,h,kind,id}=p, z=lift(p);
     const accent=conflicts.has(p)?'#ff755d':p===selected?'#c5fc65':'#f1f8f3';
     html+='<g opacity="'+(wiring && !wiring.inFocus(p) ? .18 : 1)+'" data-id="'+id+'"><title>'+label(p)+' · '+size(p)+' mm</title>';
     if(z)line([x,y,0],[x,y,z],'#f4fff8','4 3');
     const piece=(a,b,k,W,D,H,color)=>box(x+a*w,y+b*d,z+k*h,W*w,D*d,H*h,color);
     const metal='#dae5e7', dark='#33434a', gold='#ffc265';
-    if(kind==='esp') {
+    if(kind==='driver') {
+      const layers = [
+        [.88,0,0,.12,1,1,metal],
+        [.76,.03,.03,.12,.94,.94,'#178267'],
+        [.28,.24,.31,.48,.52,.38,dark],
+        [0,.08,.08,.76,.84,.16,gold],
+        [.13,.08,.78,.63,.84,.15,metal]
+      ];
+      if(s>0) layers.reverse();
+      for(const layer of layers) piece(...layer);
+    } else if(kind==='esp') {
       piece(0,0,0,1,1,.15,dark);
       piece(.6,.15,.15,.37,.7,.5,'#122226');
       piece(.6,.16,.65,.27,.68,.25,metal);
@@ -138,11 +160,11 @@ function draw() {
       }
       piece(.61,.08,.15,.31,.34,.2,dark);
       piece(.56,.58,.15,.14,.33,.2,metal);
-    } else if(['power','driver'].includes(kind)) {
-      piece(0,0,0,1,1,.15,kind==='power'?'#3089a7':'#178267');
+    } else if(kind==='power') {
+      piece(0,0,0,1,1,.15,'#3089a7');
       for(const b of [.05,.87])for(let i=0;i<10;i++)piece(.035+i*.095,b,.15,.046,.065,0,gold);
       piece(.34,.26,.15,.36,.48,.42,dark);
-      piece(.04,.22,.15,.19,.56,.85,kind==='driver'?gold:metal);
+      piece(.04,.22,.15,.19,.56,.85,metal);
       piece(.77,.21,.15,.17,.58,.67,'#a0c9d6');
     } else if(kind==='laser') {
       piece(0,0,0,1,1,.35,dark);
@@ -169,9 +191,11 @@ function draw() {
       polygon(corners,accent+'42',accent);
     }
     html+='</g>';
+    if(s>.98 && tilt>1.2 && kind!=="driver") continue;
     const [a,b]=project(x+w/2,y+d/2,z+h);
     pins.push('<g data-id="'+id+'" transform="translate('+a+' '+b+')"><title>'+label(p)+'</title><circle r="16" fill="'+accent+'" stroke="#123732" stroke-width="2"/><text text-anchor="middle" y="5" font-family="monospace" font-size="15" font-weight="bold" fill="#102e2a">'+number(p)+'</text></g>');
   }
+  if(s>0) wall();
   scene.innerHTML=html+(wiring ? wiring.render(scene,project,lift) : pins.join(''));
 }
 if(select){
@@ -189,8 +213,15 @@ byId('reset').onclick=()=>{
   choose(selected.id);
 };
 }
-byId('home').onclick=()=>{angle=-.31;tilt=.57;draw()};
+byId('home').onclick=()=>{angle=-.18;tilt=.39;draw()};
 byId('top').onclick=()=>{angle=tilt=0;draw()};
+byId('side').onclick=()=>{
+  angle=Math.PI/2;
+  tilt=1.28;
+  exploded=false;
+  byId('split').setAttribute('aria-pressed',false);
+  draw();
+};
 byId('split').onclick=e=>{
   exploded=!exploded;
   e.currentTarget.setAttribute('aria-pressed',exploded);
@@ -219,4 +250,4 @@ scene.onkeydown=e=>{
   const delta={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
   if(delta){e.preventDefault();rotate(...delta)}
 };
-if(wiring) wiring.choose(0); else choose(14);
+if(wiring) wiring.choose(0); else choose(parts.find(p=>p.position===11).id);

@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=file=>readFileSync(file,'utf8');
 const scripts=['modell.js','plan.js','verkabelung.js'];
-const svg=runInNewContext(scripts.map(read).join('\n')+'\nschematic(connections(parts))');
+const svg=runInNewContext(scripts.map(read).join('\n')+'\nschematic(connections(wiringParts))');
 const output=process.argv[2] || 'public';
 mkdirSync(output+'/verkabelung',{recursive:true});
 for(const file of [...scripts,'aufbau.js','projekt.css','verkabelung/index.html','index.html','software.html','hardware.html','aufbau.html','verkabelung.html'])

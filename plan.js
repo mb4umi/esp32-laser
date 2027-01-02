@@ -27,7 +27,7 @@ function schematic(nets) {
   branches.forEach((id,i)=>paths['1:'+id]='M420 215V240H'+tapX(id)+'V'+[325,485,610,760][i]+'H110');
   const groups=new Map(), names=new Map();
   function moduleId(end){
-    if(end.part.id!==9)return end.part.id;
+    if(end.part.position!==10)return end.part.position-1;
     return end.module;
   }
   for(const n of nets){
@@ -49,8 +49,9 @@ function schematic(nets) {
     for(const [type,lines] of types){
       const title=lines.map(n=>n.a.name+' ↔ '+n.b.name).join(' / ');
       const color=lines[0].color;
+      const dash=lines[0].conditional?' stroke-dasharray="6 7"':'';
       // Versatz auf beiden Achsen für abgewinkelte Leiter. Enden liegen unter den Modulen.
-      svg+='<path d="'+paths[key]+'" transform="translate('+offset+' '+offset+')" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><title>'+type+' · '+title+'</title></path>';
+      svg+='<path d="'+paths[key]+'" transform="translate('+offset+' '+offset+')" fill="none" stroke="'+color+'" stroke-width="4"'+dash+' stroke-linecap="round" stroke-linejoin="round"><title>'+type+' · '+title+'</title></path>';
       offset+=10;
     }
   }
@@ -65,7 +66,8 @@ function schematic(nets) {
     }
   }
   for(const [id,x,y,sub] of modules){
-    svg+='<g transform="translate('+x+' '+y+')" text-anchor="middle"><rect x="-7" y="-7" width="224" height="84" rx="12" fill="#193e38" stroke="#799e95"/><text x="105" y="30" font-size="19" font-weight="bold">'+(names.get(id)||parts[id].name)+'</text><text x="105" y="55" fill="#c4ddd6">'+sub+'</text></g>';
+    svg+='<g transform="translate('+x+' '+y+')" text-anchor="middle"><rect x="-7" y="-7" width="224" height="84" rx="12" fill="#193e38" stroke="#799e95"/><text x="105" y="30" font-size="19" font-weight="bold">'+(names.get(id)||wiringParts[id].name)+'</text><text x="105" y="55" fill="#c4ddd6">'+sub+'</text></g>';
   }
+  svg+='<text x="30" y="888">GND · Rückleiter je Zweig</text><text x="30" y="916">Gestrichelt · Anschluss prüfen</text>';
   return svg+'</g></svg>';
 }

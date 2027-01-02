@@ -9,7 +9,7 @@
 <section class="intro"><em>03 / Elektronik · Entwurf</em><h1>Verkabelung</h1>
 <div class="tools">
 <span class="layers"><label><input id="power" type="checkbox" role="switch"> Strom</label><label><input id="signal" type="checkbox" role="switch" checked> Signal</label></span>
-<span class="actions"><button id="all">Gesamtansicht</button><button id="home">3D-Ansicht</button><button id="top">Draufsicht</button><button id="split" aria-pressed="false">Explosion</button></span>
+<span class="actions"><button id="ground" aria-pressed="false">Nur GND</button><button id="all">Gesamtansicht</button><button id="home">3D-Ansicht</button><button id="top">Draufsicht</button><button id="side">Kühlwand</button><button id="split" aria-pressed="false">Explosion</button></span>
 </div>
 <div class="wireview">
 <figure class="model">
@@ -19,7 +19,7 @@
 <article class="routes"><em>Verbindungen</em><div id="nets"></div></article>
 </div>
 <div id="legend" aria-label="Leitungsfarben"></div>
-<p>Gleiche Farbe bedeutet gleiche Spannung oder Signalart. Die 0‑V-Rückleiter der beiden Galvo-Wandler getrennt halten. Die Lage der nativen USB-C-Buchse ist vorläufig.</p>
+<p>Gleiche Farbe bedeutet gleiche Spannung oder Signalart. <b>GND</b> zeigt den jeweiligen Rückleiter. Gestrichelte GND-Leitungen sind bedingt und dürfen erst nach Prüfung angeschlossen werden. Die Lage der nativen USB-C-Buchse ist vorläufig.</p>
 <p>Ziehen zum Drehen · Leitung auswählen zum Vergrößern · A und B markieren die beiden Kontakte. Die Schalter ändern nur die Anzeige.</p>
 <p>ESP32 mit Antenne rechts, linke Stiftleiste der Pinzeichnung unten, gezählt ab Antenne. Auf der geplanten Platine sitzt der MCP4922 oben, der 74AHCT125 unten. Der helle Punkt markiert Pin 1. Leitungen sind zur besseren Sicht über die Bauteile gelegt. Mit * markierte Klemmen sind Platzhalter, ihre Lage und Pinfolge sind offen.</p>
 <a href="software.html#usb">MadMapper und TouchDesigner über USB ↗</a>
@@ -34,8 +34,20 @@
 <figure class="plan" tabindex="0"><img src="gesamtplan.svg" alt="20 V versorgen zwei Galvo-Wandler und zwei Step-downs. Der ESP32 steuert über DAC und XY-Stufe die Treiber sowie über den TTL-Puffer den Laser. Die unabhängige Abschaltung trennt die Laserversorgung."></figure></details>
 <aside><strong>Erste Tests ohne Laser</strong>Lasermodul physisch abstecken. Not-Aus, offener Deckel, Scannerstillstand und Steuerungsausfall müssen die Emission unabhängig sperren. Nach Fehlern nur manuell freigeben.</aside>
 </section>
+<section id="gnd"><h2>Welche Baugruppen teilen GND?</h2>
+<div class="grid">
+<article><h3>Gemeinsamer Bezug für die Logik</h3>
+<p>ESP32, DAC, Referenz, XY-Eingangsstufe und RGB-Puffer brauchen für die geplanten massebezogenen Signale einen gemeinsamen Bezug. Auf der Platine eine zusammenhängende Massefläche vorsehen. Der übliche LM2596-Abwärtswandler verbindet Ein- und Ausgangsmasse. Damit können auch die 5-V- und 12-V-Zweige bereits über die Verteilung verbunden sein.</p>
+<p>Versorgung und Rückleiter je Verbraucher zusammen führen. Lastströme von Laser und Treibern dürfen nicht über die Masseleitung des ESP32 oder DAC zurückfließen. USB-GND ist im Kabel enthalten. Der PC kann einen weiteren Massepfad schaffen.</p>
+<a href="https://www.ti.com/lit/ds/symlink/lm2596.pdf">TI · LM2596 ↗</a></article>
+<article><h3>Galvos und Laser vorher prüfen</h3>
+<p>Jeder Treiber erhält +15 V, GND und −15 V von seinem Wandler. −15 V ist kein GND. Ob die Mittelpunkte intern an der Eingangsmasse liegen, ist für die vorliegenden Module offen. Keine zusätzliche Brücke zwischen den Achsen einbauen.</p>
+<p>Bei abgesteckter Versorgung und USB, entladenen Kondensatoren und getrennten Modulen den Durchgang zwischen Eingangsminus und Ausgangs-GND sowie zur Kühlfläche prüfen. Fehlender Durchgang belegt keine sichere Isolation. Schaltbild und Steckerbelegung abgleichen.</p>
+<a href="https://www.485io.com/boost-buck-dual-power-modules-c-1_40/dd39ajpa-20w-boostbuck-dual-output-voltage-3630v-to-330v-adjustable-dc-dc-stepup-boostbuck-converter-module-p-916.html">DD39AJPA · Modulbeschreibung ↗</a></article></div>
+<p>Gestrichelte Verbindungen gelten nur bei bestätigtem Signal-GND. Bei differenziellen oder isolierten Eingängen die Herstellerbeschaltung beachten. X− und Y− sind keine Masseklemmen. TTL-GND und Anzeigenrückleiter können intern bereits verbunden sein. Keine Rückleitung darf die Hardwareabschaltung überbrücken.</p>
+<p>Für Lüfter, Eigenversorgung der Schutzschaltung und Versorgung der XY-Stufe fehlen noch die Anschlussdaten. Ihre Versorgungsrückleiter bleiben offen. Motor- und Feedbackleitungen sind im Kabelsatz zusammengefasst.</p></section>
 <section><h2>Vor dem Anschluss</h2>
-<div class="grid"><article><h3>Versorgung</h3><p>20 V und beide Step-down-Ausgänge vor Anschluss messen. Pro Zweig eigene Hin- und Rückleitung. ±15-V-Ausgänge der beiden DD39AJPA getrennt halten. Laut Angebot maximal 20 W je Board, bei symmetrischer Last 0,67 A je Schiene. Mindestlast, Einschaltstrom und Galvo-Spitzen prüfen.</p><p>Pufferelkos parallel an die Treibereingänge, auf der negativen Schiene Plus an 0 V. Lüfter erst nach Prüfung zuordnen. Versorgung von XY-Stufe und Schutzschaltung noch auslegen.</p></article>
+<div class="grid"><article><h3>Versorgung</h3><p>20 V und beide Step-down-Ausgänge vor Anschluss messen. Pro Zweig eigene Hin- und Rückleitung. Die positiven und negativen Schienen der beiden DD39AJPA jeweils nur zum zugehörigen Treiber führen. Laut Angebot maximal 20 W je Board, bei symmetrischer Last 0,67 A je Schiene. Mindestlast, Einschaltstrom und Galvo-Spitzen prüfen.</p><p>Pufferelkos parallel an die Treibereingänge, auf der negativen Schiene Plus an den jeweiligen GND-Mittelpunkt. Lüfter erst nach Prüfung zuordnen. Versorgung von XY-Stufe und Schutzschaltung noch auslegen.</p></article>
 <article><h3>Signale und Service</h3><p>3,3 V vom Board zum DAC nur bei passender Referenz und ausreichender Reglerreserve nutzen. SPI-Pegel, lokale Abblockung, Masseführung und ±5-V-Eingänge (differenziell oder massebezogen) prüfen. RGB-Puffer beim Start sperren. TTL-Polarität und Pegel bestätigen.</p><p>Service und PD getrennt beschriften. Beim Flashen externe 5 V trennen, bis Rückspeisung ausgeschlossen ist. Stecker und Pinfolge am Gerät prüfen.</p></article></div></section>
 <section><h2>ESP32-S3 WROOM</h2><p>Draufsicht nach Produktfoto mit Antenne oben. Zahlen bezeichnen GPIOs. Die Farben entsprechen der Legende im Modell. USB wird über die Buchse geführt.</p>
 <div class="grid"><article><svg class="board" viewBox="0 0 430 565" role="img" aria-label="ESP32-S3 WROOM, Draufsicht mit Antenne oben und 20 Anschlüssen auf jeder Seite" xmlns="http://www.w3.org/2000/svg">

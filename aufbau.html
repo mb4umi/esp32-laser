@@ -7,11 +7,11 @@
 <main>
 <nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelung</a><a aria-current="page" href="aufbau.html">3D-Aufbau</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
 <section class="intro"><em>04 / Mechanik · Einbauentwurf</em><h1>3D-Aufbau</h1>
-<div><span>Montageplatte 440 × 350 mm · 120 mm lichte Höhe · Raster 20 mm</span>
-<span class="actions"><button id="home">3D-Ansicht</button> <button id="top">Draufsicht</button> <button id="split" aria-pressed="false">Explosionsansicht</button></span></div>
+<div><span>Montageplatte 320 × 240 mm · 120 mm lichte Höhe · Raster 20 mm</span>
+<span class="actions"><button id="home">3D-Ansicht</button> <button id="top">Draufsicht</button> <button id="side">Kühlwand</button> <button id="split" aria-pressed="false">Explosionsansicht</button></span></div>
 <figure class="model">
 <svg id="scene" viewBox="0 0 1000 600" tabindex="0" role="img" aria-label="Drehbare Montageplatte. Mit Pfeiltasten drehen, Bauteil unten auswählen."></svg>
-<figcaption>Ziehen zum Drehen · Nummer antippen für Maße</figcaption>
+<figcaption><strong style="color:#ffca64">01–06 · Versorgung</strong> &nbsp; · &nbsp; <strong style="color:#94dbff">11–12 · Treiber an der rechten Wand</strong> &nbsp; · &nbsp; Ziehen zum Drehen · Nummer für Maße antippen</figcaption>
 </figure>
 <noscript>Für die interaktive Ansicht bitte JavaScript aktivieren.</noscript>
 <article id="editor">
@@ -22,16 +22,22 @@
 <span>mm</span><button id="reset">Maße zurücksetzen</button></div>
 <p id="source"></p><output id="result" aria-live="polite"></output>
 </article>
-<p><a href="verkabelung.html">Strom und Signale im 3D-Modell verfolgen ↗</a></p><p>Die Prüfung vergleicht rechteckige Bauräume in Einbaulage. <span id="storageNote">Eigene Maße gelten in diesem Browser auch für die 3D-Verkabelung und bleiben bis zum Zurücksetzen gespeichert.</span> Stecker, Kabelradien, Luftstrom und optische Achsen separat prüfen.</p>
+<p><a href="verkabelung.html">Strom und Signale im 3D-Modell verfolgen ↗</a></p><p>Die Grundfläche ist um 50 % kleiner als beim Entwurf mit 440 × 350 mm. Die Prüfung umfasst die 14 rechteckigen Bauräume auf der Platte. <span id="storageNote">Eigene Maße gelten in diesem Browser auch für die 3D-Verkabelung und bleiben bis zum Zurücksetzen gespeichert.</span> Stecker, Kabelradien, Luftstrom und optische Achsen separat prüfen.</p>
 </section>
 <section><h2>Bauteile und Maße</h2>
 <p>Alle Maße in mm. „Reserve“ bezeichnet frei gewählten Platz. Vergleichsteile geben eine Größenordnung an. Die genauen Varianten der <a href="hardware.html">Einkaufsliste</a> sind teilweise offen.</p>
 <article class="parts"><table><thead><tr><th>Bauteil</th><th>B × T × H</th><th>Grundlage und Quellen</th></tr></thead><tbody id="rows"></tbody></table></article>
 </section>
-<section><h2>Einbau und Freiräume</h2><div class="grid">
-<article><h3>Optik vorn</h3><p>Laser und Galvoblock stehen auf einer gemeinsamen Platte. Die Kühlkörperhöhe und die Halter müssen zur tatsächlichen Strahlhöhe passen. Den Strahlfang über den gesamten Scanbereich dimensionieren. Seine Position und Größe sind Platzhalter.</p>
+<section><h2>Einbau und Freiräume</h2>
+<article><h3>Treiber an der rechten Seitenwand</h3>
+<p>X und Y stehen hintereinander mit der Metallseite zur Wand. Mit den Ausgangsmaßen bleiben bei 78 mm Höhe 42 mm bis zum Deckel. Zwischen Treiber X und Signalplatine liegen seitlich 56 mm. Zum Galvoblock bleiben vor Treiber Y nur 7 mm. Klemmen und Kabel müssen nach innen zeigen. Die hellblaue Fläche zeigt den vorgesehenen Wandabschnitt.</p>
+<p>Vor der Montage prüfen, ob die Metallseiten elektrisch isoliert sind und die Wand beide Treiber thermisch aufnehmen kann. Bei Bedarf elektrisch isolierende Wärmeleitpads und isolierte Befestigungen einplanen. Temperaturen unter Last prüfen.</p>
+<h3>Deckel und Gehäuse</h3>
+<p>Die Sicherheitskette (13, 85 × 62 × 34 mm) und das Bedienfeld (14, 85 × 45 × 46 mm) sind als Reserven am Deckel über der flachen Elektronik vorgesehen. Der Not-Aus muss von außen erreichbar bleiben. Deckelkontakt, Leitungsbewegung und Freiraum bei geschlossenem Deckel separat prüfen.</p>
+<p>Die Kollisionsprüfung erfasst weder die Deckelmodule noch den integrierten Strahlfang (17).</p></article><div class="grid">
+<article><h3>Optik vorn</h3><p>Laser und Galvoblock stehen auf einer gemeinsamen Platte. Die Kühlkörperhöhe und die Halter müssen zur tatsächlichen Strahlhöhe passen. Der Strahlfang (17) gehört zum Gehäuse und muss den gesamten Scanbereich abdecken.</p>
 <p>Ein lichtdichtes Gehäuse mit verriegeltem Deckel, eine unabhängige Abschaltung und geeigneter Augenschutz sind erforderlich. Der Entwurf zeigt das Innere offen. Vor Betrieb fachkundig prüfen lassen.</p></article>
-<article><h3>Elektronik hinten</h3><p>PD-Netzteil, PC und Schutzbrille bleiben außerhalb. Die 500-mm-<a href="https://www.ebay.de/itm/406470074492">USB-C-Verlängerung</a> braucht eine Halterung und Zugentlastung. Die Kamera bleibt abgesteckt. Jumper, Litzen und Stecker zwischen den Baugruppen führen.</p>
+<article><h3>Elektronik hinten</h3><p>Der USB-PD-Eingang liegt zwischen den beiden ±15-V-Wandlern. Direkt davor sitzen die abgesicherte Verteilung und beide Step-downs. Zwischen den Wandlern und der rechten Wand liegen Steuerung und Signalplatine. Der Serviceanschluss sitzt hinten rechts.</p><p>PD-Netzteil, PC und Schutzbrille bleiben außerhalb. Die 500-mm-<a href="https://www.ebay.de/itm/406470074492">USB-C-Verlängerung</a> braucht eine Halterung und Zugentlastung. Die Kamera bleibt abgesteckt. Jumper, Litzen und Stecker zwischen den Baugruppen führen.</p>
 <p>Für Abstandshalter, Kabel, Gitter, Wandstärken und Befestigungslöcher fehlen genaue Maße. Elkos, Keramikkondensatoren, Klemmen und Sicherungen sind in den jeweiligen Baugruppen eingeplant. Teile vor dem Bohren messen.</p></article>
 </div></section>
 <script src="modell.js"></script><script src="aufbau.js"></script>
