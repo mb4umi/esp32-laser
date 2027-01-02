@@ -5,22 +5,16 @@
 <title>Verkabelung · ESP32-Laser</title>
 <link rel="stylesheet" href="projekt.css">
 <main>
-<nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a aria-current="page" href="verkabelung.html">Verkabelungsdiagramm</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
-<section><em>03 / Elektronik · Entwurf</em><h1>Verkabelung</h1>
-<p>Die Übersicht zeigt die geplanten Verbindungen. Steckerrichtung, Pinfolge und elektrische Grenzwerte vor dem Anschluss am gelieferten Gerät prüfen.</p>
-<aside><strong>Erste Tests ohne Laser</strong>Lasermodul physisch abstecken. Eine unabhängige Abschaltung muss bei Not-Aus, geöffnetem Gehäuse, Steuerungsausfall oder Scannerstillstand die Emission sperren.</aside></section>
-<section><h2>01 · Stromverteilung</h2><p>USB-PD-Netzteil → 20-V-Trigger → Hauptschalter und abgesicherte Verteilung. Jeder Zweig erhält eine eigene Zuleitung und Rückleitung.</p><div class="route "><span><b>20 V DC</b>Verteilung</span><i>→</i><span><b>±15-V-Board X</b>+15 V / 0 V / −15 V</span><i>→</i><span><b>Treiber X</b>Motor X am Treiberausgang</span></div>
-<div class="route "><span><b>20 V DC</b>Verteilung</span><i>→</i><span><b>±15-V-Board Y</b>+15 V / 0 V / −15 V</span><i>→</i><span><b>Treiber Y</b>Motor Y am Treiberausgang</span></div>
-<div class="route "><span><b>20 V DC</b>Verteilung</span><i>→</i><span><b>Step-down · 12 V</b>Hardwareabschaltung</span><i>→</i><span><b>RGB-Laser</b>12 V / 0,8 A laut Angebot</span></div>
-<div class="route "><span><b>20 V DC</b>Verteilung</span><i>→</i><span><b>Step-down · 5 V</b>Ausgang messen</span><i>→</i><span><b>ESP32-Board</b>5V / GND nach Prüfung</span></div>
-<aside><strong>±15-V-Ausgänge getrennt halten</strong>Die beiden Wandler dürfen ihre positiven oder negativen Ausgänge nicht parallel speisen. Jeweils 0 V ist der Bezugspunkt. Für DD39AJPA gelten laut Angebot maximal 20 W gesamt, rechnerisch 0,67 A je Schiene bei symmetrischer Last. Mindestlast, Einschaltstrom und Reserven für Galvo-Spitzen prüfen. Masseführung der Signale vorab klären.</aside>
-<p>Optionale Pufferelkos gehören an die Versorgungseingänge der Treiber. Auf der negativen Schiene liegt der Pluspol an 0 V. Lüfter erst nach Prüfung der Nennspannung zuordnen.</p></section>
-<section><h2>02 · Signalwege</h2><p>Vorschlag für eine erste Belegung mit abgesteckter Kamera. Alle GPIOs arbeiten mit 3,3 V.</p><div class="route signal"><span><b>ESP32-S3 · SPI</b>10 CS · 11 MOSI<br>12 SCK · 13 LDAC</span><i>→</i><span><b>Dual-DAC</b>z. B. MCP4922 mit Referenz und passendem Logikpegel</span><i>→</i><span><b>XY-Ausgangsstufe</b>Offset und Verstärkung</span></div>
-<div class="route signal"><span><b>XY-Ausgangsstufe</b>Zwei analoge Kanäle</span><i>→</i><span><b>±5 V je Achse</b>Differenziell oder gegen Masse klären</span><i>→</i><span><b>Galvo-Treiber</b>X und Y Signaleingänge</span></div>
-<div class="route signal"><span><b>ESP32-S3 · RGB</b>4 Rot · 5 Grün · 6 Blau</span><i>→</i><span><b>TTL-Puffer</b>ggf. 74AHCT125 mit gesperrtem Startzustand</span><i>→</i><span><b>RGB-Modulation</b>Pegel, Polarität und Bezug prüfen</span></div>
-<div class="route signal"><span><b>PC · USB</b>Servicebuchse</span><i>→</i><span><b>USB-C-Verlängerung</b>Datenfähig</span><i>→</i><span><b>Programmierport</b>Zuordnung noch offen</span></div>
-<p>Beim Flashen externe 5 V trennen, bis der Schutz vor Rückspeisung geklärt ist. Die 20-V-Buchse deutlich vom USB-Serviceanschluss unterscheiden.</p></section>
-<section><h2>03 · ESP32-S3 WROOM</h2><p>Draufsicht nach Produktfoto mit Antenne oben. Zahlen bezeichnen GPIOs. Blau kennzeichnet geplante Signale und natives USB, Orange die Versorgung.</p>
+<nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a aria-current="page" href="verkabelung.html">Verkabelung</a><a href="aufbau.html">3D-Aufbau</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
+<section class="intro"><em>03 / Elektronik · Entwurf</em><h1>Verkabelung</h1>
+<div><span>Strom und Signale im Gesamtplan. Nur Punkte markieren Abzweige an Kreuzungen.</span><a href="gesamtplan.svg">Grafik öffnen ↗</a></div>
+<figure class="plan" tabindex="0"><img src="gesamtplan.svg" alt="20 V versorgen zwei Galvo-Wandler und zwei Step-downs. Der ESP32 steuert über DAC und XY-Stufe die Treiber sowie über den TTL-Puffer den Laser. Die unabhängige Abschaltung trennt die Laserversorgung."></figure>
+<aside><strong>Erste Tests ohne Laser</strong>Lasermodul physisch abstecken. Not-Aus, offener Deckel, Scannerstillstand und Steuerungsausfall müssen die Emission unabhängig sperren. Nach Fehlern nur manuell freigeben.</aside>
+</section>
+<section><h2>Vor dem Anschluss</h2>
+<div class="grid"><article><h3>Versorgung</h3><p>20 V und beide Step-down-Ausgänge vor Anschluss messen. Pro Zweig eigene Hin- und Rückleitung. ±15-V-Ausgänge der beiden DD39AJPA getrennt halten. Laut Angebot maximal 20 W je Board, bei symmetrischer Last 0,67 A je Schiene. Mindestlast, Einschaltstrom und Galvo-Spitzen prüfen.</p><p>Pufferelkos parallel an die Treibereingänge, auf der negativen Schiene Plus an 0 V. Lüfter erst nach Prüfung zuordnen. Versorgung von XY-Stufe und Schutzschaltung noch auslegen.</p></article>
+<article><h3>Signale und Service</h3><p>3,3 V vom Board zum DAC nur bei passender Referenz und ausreichender Reglerreserve nutzen. SPI-Pegel, lokale Abblockung, Masseführung und ±5-V-Eingänge (differenziell oder massebezogen) prüfen. RGB-Puffer beim Start sperren. TTL-Polarität und Pegel bestätigen.</p><p>Service und PD getrennt beschriften. Beim Flashen externe 5 V trennen, bis Rückspeisung ausgeschlossen ist. Stecker und Pinfolge am Gerät prüfen.</p></article></div></section>
+<section><h2>ESP32-S3 WROOM</h2><p>Draufsicht nach Produktfoto mit Antenne oben. Zahlen bezeichnen GPIOs. Blau kennzeichnet geplante Signale und natives USB, Orange die Versorgung.</p>
 <div class="grid"><article><svg class="board" viewBox="0 0 430 565" role="img" aria-label="ESP32-S3 WROOM, Draufsicht mit Antenne oben und 20 Anschlüssen auf jeder Seite" xmlns="http://www.w3.org/2000/svg">
 <rect x="106" y="46" width="218" height="494" rx="9" fill="#16292c"/>
 <rect x="133" y="7" width="164" height="217" rx="4" fill="#10191c"/>
@@ -80,7 +74,7 @@
 <dt>GPIO19 / 20 · USB D− / D+</dt><dd>Für natives USB reservieren. Die Position der USB-Buchsen lässt sich aus dem Foto allein nicht sicher ableiten.</dd>
 <dt>Weitere Einschränkungen</dt><dd>Boot-Pins 0, 3, 45 und 46 freihalten. GPIO35–37 können vom Speicher belegt sein. TX/RX für Diagnose reservieren.</dd></dl>
 </article></div></section>
-<section><h2>Quellen &amp; Abgleich</h2><article><p>Grundlage der Stiftleisten ist das bereitgestellte Foto. Die GPIO-Funktionen wurden mit Espressifs Referenz abgeglichen. Die physische Pinfolge des DevKitC-1 weicht ab. Händler- und FluidNC-Link dienen zum Nachschlagen und konnten hier nicht abgerufen werden.</p>
+<section><h2>Quellen &amp; Abgleich</h2><article><p>Grundlage der Stiftleisten ist das bereitgestellte Foto. Die GPIO-Funktionen wurden mit Espressifs Referenz abgeglichen. Die physische Pinfolge des DevKitC-1 weicht ab. Das eBay-Angebot nennt das N16R8-Set mit OV3660.</p>
 <a href="https://github.com/espressif/esp-dev-kits/blob/fb42ad1fced7f2457137263c2b7492850f978bce/docs/en/esp32-s3-devkitc-1/user_guide_v1.1.rst">Espressif · GPIO-Tabelle ↗</a>
 <a href="https://www.ebay.de/itm/306603697557">Board auf eBay ↗</a>
 <a href="http://wiki.fluidnc.com/en/hardware/ESP32-S3_Pin_Reference">FluidNC · Pinreferenz ↗</a></article></section>

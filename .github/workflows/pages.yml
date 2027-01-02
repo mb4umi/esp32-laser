@@ -27,7 +27,8 @@ jobs:
       - name: Öffentliche Dateien zusammenstellen
         run: |
           mkdir public
-          cp index.html hardware.html software.html verkabelung.html projekt.css public/
+          cp index.html hardware.html software.html verkabelung.html aufbau.html aufbau.js gesamtplan.svg projekt.css public/
+          cp -r verkabelung public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

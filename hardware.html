@@ -5,7 +5,7 @@
 <title>Einkaufsliste · ESP32-Laser</title>
 <link rel="stylesheet" href="projekt.css">
 <main>
-<nav><a href="index.html"><b>XY</b> Startseite</a><a aria-current="page" href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelungsdiagramm</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
+<nav><a href="index.html"><b>XY</b> Startseite</a><a aria-current="page" href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelung</a><a href="aufbau.html">3D-Aufbau</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
 <header><div><small>ESP32-S3 &nbsp; / &nbsp; RGB-Projektor</small><h1>Einkaufsliste</h1><p>200 mW RGB &nbsp; · &nbsp; XY-Galvo &nbsp; · &nbsp; 20 V USB-PD</p></div>
 <svg viewBox="0 0 400 260" aria-hidden="true">
 <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#90d5bb" opacity=".17"/></pattern>
@@ -38,7 +38,8 @@
 <p>200 mW optisch · 12 V DC / 0,8 A · 10 W elektrisch<br>TTL-Modulation bis 20 kHz · Kühlkörper nötig</p>
 <a href="https://de.aliexpress.com/item/1005005870497181.html">AliExpress ↗</a>
 <details><summary>Optik &amp; Betriebsdaten</summary>
-<dl><dt>Wellenlängen</dt><dd>Rot 638 nm · Grün 525 nm · Blau 450 nm</dd>
+<dl><dt>Verpackung</dt><dd>170 × 110 × 90 mm · 250 g laut Angebot. Gehäusemaße des Moduls offen.</dd>
+<dt>Wellenlängen</dt><dd>Rot 638 nm · Grün 525 nm · Blau 450 nm</dd>
 <dt>Strahl</dt><dd>Multimode · 5,0 × 1,5 mm · Divergenz &lt; 2 mrad</dd>
 <dt>Stabilität / Leistungsschwankung</dt><dd>±5 % / +10 mW laut Anbieter</dd>
 <dt>Betrieb / Lebensdauer</dt><dd>11–35 °C · 10.000–12.000 h. Zusätzlich genannte −20 bis +50 °C sind nicht eindeutig zugeordnet.</dd>
@@ -48,8 +49,9 @@
 <a href="https://de.aliexpress.com/item/1005013836056964.html">AliExpress ↗</a>
 <details><summary>Scanner &amp; Treiberdaten</summary><dl>
 <dt>Set und Geschwindigkeit prüfen</dt><dd>Die Überschrift nennt 25 kpps, die Daten beziehen sich auf 20 kpps. Beide Achsen, Treiber, Kabel und ggf. Netzteil bestätigen lassen.</dd>
-<dt>Spiegel / optischer Winkel</dt><dd>11 × 7 × 0,7 mm · dielektrisch · &gt;99 % bei 45° Einfall · 400–700 nm · maximal ±30°</dd>
-<dt>Stromaufnahme</dt><dd>Ø 0,5 A · Spitze „1,5 A (1 A)“. Bezug auf Achse, Schiene oder Set offen.</dd>
+<dt>Scanner</dt><dd>130 × 80 × 90 mm · 280 g laut neuer Angabe. Zuordnung zum Set prüfen. Lagerung −10 bis +60 °C, Geräusch ≤30 dB.</dd>
+<dt>Spiegel / optischer Winkel</dt><dd>12 × 7 × 0,9 mm · dielektrisch · &gt;99 % bei 45° Einfall · 400–700 nm · maximal ±30°</dd>
+<dt>Stromaufnahme</dt><dd>Ø 0,5 A · Spitze „1,5 A“. Bezug auf Achse, Schiene oder Set offen.</dd>
 <dt>Bewegung</dt><dd>Linearität 99,9 % · kleine Schritte ≤0,50 ms · Wiederholgenauigkeit 8 µrad</dd>
 <dt>Drift nach 8 h</dt><dd>Proportional &lt;50 ppm/°C · Nullpunkt &lt;15 µrad/°C</dd>
 <dt>Spule</dt><dd>4 Ω ±10 % · 200 µH (Toleranz „±10“ ohne Einheit) · ≤95 °C</dd>
@@ -60,13 +62,13 @@
 <p>Fordert 20 V vom Netzteil an. Stromgrenze, Ausgang bei fehlgeschlagener Aushandlung und Steckerbelastbarkeit prüfen.</p>
 <a href="https://de.aliexpress.com/item/1005005622939899.html">AliExpress ↗</a></article>
 <article><div><i><svg viewBox="0 0 32 32"><path d="M3 7H13V16H21V25H29M23 5V15M19 11L23 15L27 11"/></svg></i><div><label><input type="checkbox" id="buck" checked><em>05 · bestellt</em></label><h3>Step-down-Wandler</h3></div></div>
-<p>Je ein Modul für 5 V und 12 V vorgesehen. Bestellte Menge, Dauerstrom und Kühlung prüfen. Die Galvos erhalten separate ±15-V-Wandler.</p>
+<p>LM2596S · 43 × 21 × 14 mm. Je ein Modul für 5 V und 12 V vorgesehen. Bestellte Menge, Dauerstrom und Kühlung prüfen. Die Galvos erhalten separate ±15-V-Wandler.</p>
 <a href="https://www.ebay.de/itm/147448619049">eBay ↗</a></article>
 <article><div><i><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="3"/><path d="M14 13Q7 3 19 6L17 13M19 15Q29 8 26 20L19 17M18 19Q25 29 13 26L15 19M13 17Q3 24 6 12L13 15"/></svg></i><div><label><input type="checkbox" id="fan" checked><em>06 · vorhanden</em></label><h3>60-mm-Lüfter &amp; Jumper</h3></div></div>
 <p>Lüfterspannung und Anlaufstrom am Typenschild prüfen. Jumper für kurze Logikverbindungen nutzen. Lastleitungen brauchen geeignete Querschnitte und feste Steckverbinder.</p></article>
 </div></section>
 <article style="grid-column:1/-1"><div><i><svg viewBox="0 0 32 32"><path d="M5 4H13V12H5ZM7 4V2M11 4V2M9 12V21C9 31 24 31 24 21V15M20 15V7H28V15Z"/></svg></i><div><label><input type="checkbox" id="usb" checked><em>07 · bestellt</em></label><h3>USB-C-Verlängerung zum Flashen</h3></div></div>
-<p>Zweiten USB-C-Anschluss des ESP32-S3-Boards als Servicebuchse für Firmware und serielle Diagnose nach außen führen. Datenleitungen D+/D− und Funktion in beiden Steckerlagen prüfen. Am gewählten Board klären, welcher Port USB-UART bzw. natives USB bereitstellt.</p>
+<p>500 mm laut Angebot. Zweiten USB-C-Anschluss des ESP32-S3-Boards als Servicebuchse für Firmware und serielle Diagnose nach außen führen. Datenleitungen D+/D− und Funktion in beiden Steckerlagen prüfen. Am gewählten Board klären, welcher Port USB-UART bzw. natives USB bereitstellt.</p>
 <p><b>Getrennt vom 20-V-PD-Eingang beschriften.</b> Vor gleichzeitigem Anschluss an PC und externe 5 V anhand des Board-Schaltplans prüfen, ob eine Rückspeisung ausgeschlossen ist.</p>
 <a href="https://www.ebay.de/itm/406470074492">eBay ↗</a></article>
 </div></section>

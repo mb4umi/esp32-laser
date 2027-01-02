@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-Aufbau · ESP32-Laser</title>
+<link rel="stylesheet" href="projekt.css">
+<main>
+<nav><a href="index.html"><b>XY</b> Startseite</a><a href="hardware.html">Einkaufsliste</a><a href="software.html">Software-Stack</a><a href="verkabelung.html">Verkabelung</a><a aria-current="page" href="aufbau.html">3D-Aufbau</a><button onclick="window.print()">Drucken / PDF ↓</button></nav>
+<section class="intro"><em>04 / Mechanik · Einbauentwurf</em><h1>3D-Aufbau</h1>
+<div><span>Montageplatte 440 × 350 mm · 120 mm lichte Höhe · Raster 20 mm</span>
+<span class="actions"><button id="home">3D-Ansicht</button> <button id="top">Draufsicht</button> <button id="split" aria-pressed="false">Explosionsansicht</button></span></div>
+<figure class="model">
+<svg id="scene" viewBox="0 0 1000 600" tabindex="0" role="img" aria-label="Drehbare Montageplatte. Mit Pfeiltasten drehen, Bauteil unten auswählen."></svg>
+<figcaption>Ziehen zum Drehen · Nummer antippen für Maße</figcaption>
+</figure>
+<noscript>Für die interaktive Ansicht bitte JavaScript aktivieren.</noscript>
+<article id="editor">
+<div><select id="part" aria-label="Bauteil"></select>
+<label>Breite <input type="number" min="1" max="500" step="0.1" id="width"></label>
+<label>Tiefe <input type="number" min="1" max="500" step="0.1" id="depth"></label>
+<label>Höhe <input type="number" min="1" max="500" step="0.1" id="height"></label>
+<span>mm</span><button id="reset">Maße zurücksetzen</button></div>
+<p id="source"></p><output id="result" aria-live="polite"></output>
+</article>
+<p>Die Prüfung vergleicht rechteckige Bauräume in Einbaulage. Änderungen gelten bis zum Neuladen. Stecker, Kabelradien, Luftstrom und optische Achsen separat prüfen.</p>
+</section>
+<section><h2>Bauteile und Maße</h2>
+<p>Alle Maße in mm. „Reserve“ bezeichnet frei gewählten Platz. Vergleichsteile geben eine Größenordnung an. Die genauen Varianten der <a href="hardware.html">Einkaufsliste</a> sind teilweise offen.</p>
+<article class="parts"><table><thead><tr><th>Bauteil</th><th>B × T × H</th><th>Grundlage und Quellen</th></tr></thead><tbody id="rows"></tbody></table></article>
+</section>
+<section><h2>Einbau und Freiräume</h2><div class="grid">
+<article><h3>Optik vorn</h3><p>Laser und Galvoblock stehen auf einer gemeinsamen Platte. Die Kühlkörperhöhe und die Halter müssen zur tatsächlichen Strahlhöhe passen. Den Strahlfang über den gesamten Scanbereich dimensionieren. Seine Position und Größe sind Platzhalter.</p>
+<p>Ein lichtdichtes Gehäuse mit verriegeltem Deckel, eine unabhängige Abschaltung und geeigneter Augenschutz sind erforderlich. Der Entwurf zeigt das Innere offen. Vor Betrieb fachkundig prüfen lassen.</p></article>
+<article><h3>Elektronik hinten</h3><p>PD-Netzteil, PC und Schutzbrille bleiben außerhalb. Die 500-mm-<a href="https://www.ebay.de/itm/406470074492">USB-C-Verlängerung</a> braucht eine Halterung und Zugentlastung. Die Kamera bleibt abgesteckt. Jumper, Litzen und Stecker zwischen den Baugruppen führen.</p>
+<p>Für Abstandshalter, Kabel, Gitter, Wandstärken und Befestigungslöcher fehlen genaue Maße. Elkos, Keramikkondensatoren, Klemmen und Sicherungen sind in den jeweiligen Baugruppen eingeplant. Teile vor dem Bohren messen.</p></article>
+</div></section>
+<script src="aufbau.js"></script>
+</main></html>
